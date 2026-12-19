@@ -4,6 +4,19 @@ const express = require('express');
 const { requireRole } = require('../auth');
 const { esc, layout } = require('../views');
 const events = require('../events');
+const { cancelEvent } = require('../cancel');
+
+/**
+ * Formulario de cancelamento (irreversivel, R12).
+ * @param {number} id
+ * @returns {string}
+ */
+function cancelForm(id) {
+  return (
+    `<form method="post" action="/org/events/${id}/cancel" onsubmit="return confirm('Cancelar o evento? Esta ação é irreversível.')">` +
+    '<button type="submit">Cancelar evento</button></form>'
+  );
+}
 
 /**
  * Formata data de Fortaleza para exibicao.
@@ -121,6 +134,7 @@ function organizerRouter() {
     const body =
       `<p>Status: <strong>${esc(STATUS_LABEL[event.status])}</strong> · Início: ${esc(formatWhen(event.starts_at))}</p>` +
       actions +
+      (event.status === 'published' ? cancelForm(event.id) : '') +
       '<h2>Dados do evento</h2>' +
       eventForm({
         action: `/org/events/${event.id}`,
@@ -161,6 +175,17 @@ function organizerRouter() {
     const event = loadOwn(req, res);
     if (!event) return;
     const result = events.publishEvent(req.app.locals.db, event, new Date());
+    if (!result.ok) {
+      res.status(422).type('text').send(result.error);
+      return;
+    }
+    res.redirect(302, `/org/events/${event.id}`);
+  });
+
+  router.post('/events/:id/cancel', (req, res) => {
+    const event = loadOwn(req, res);
+    if (!event) return;
+    const result = cancelEvent(req.app.locals.db, event, new Date());
     if (!result.ok) {
       res.status(422).type('text').send(result.error);
       return;
