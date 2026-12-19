@@ -1,6 +1,9 @@
 'use strict';
 
 const express = require('express');
+const { loadUser, requireRole } = require('./auth');
+const { authRouter } = require('./routes/auth');
+const { layout } = require('./views');
 
 /**
  * Cria a aplicacao Express. Recebe o banco e a configuracao por injecao, para testes.
@@ -14,6 +17,7 @@ function createApp(deps) {
 
   app.use(express.urlencoded({ extended: false }));
   app.use(express.json());
+  app.use(loadUser);
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -21,8 +25,16 @@ function createApp(deps) {
 
   app.get('/', (_req, res) => {
     res.type('html').send(
-      '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Catraca</title></head>' +
-        '<body><h1>Catraca</h1><p>Vitrine em construcao.</p></body></html>'
+      layout({ title: 'Vitrine', user: res.locals.user, body: '<p>Vitrine em construção.</p>' })
+    );
+  });
+
+  app.use(authRouter());
+
+  // Area do organizador: visitante vai ao login, participante recebe 403.
+  app.get('/org', requireRole('organizer'), (_req, res) => {
+    res.type('html').send(
+      layout({ title: 'Meus eventos', user: res.locals.user, body: '<p>Nenhum evento ainda.</p>' })
     );
   });
 
