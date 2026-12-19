@@ -1,0 +1,21 @@
+{
+  "project": "catraca-mvp",
+  "updatedAt": "2026-12-19",
+  "waves": [
+    { "id": "W1", "features": ["F01"] },
+    { "id": "W2", "features": ["F02", "F03"], "parallel": true },
+    { "id": "W3", "features": ["F04"] },
+    { "id": "W4", "features": ["F05"] },
+    { "id": "W5", "features": ["F06", "F07", "F08"], "parallel": true }
+  ],
+  "features": {
+    "F01": { "name": "Base do projeto e harness", "dependsOn": [], "status": "implemented", "latestReport": null },
+    "F02": { "name": "Contas, sessão e papéis", "dependsOn": ["F01"], "status": "pending", "latestReport": null },
+    "F03": { "name": "Gateway simulado", "dependsOn": ["F01"], "status": "pending", "latestReport": null },
+    "F04": { "name": "Eventos do organizador", "dependsOn": ["F02"], "status": "pending", "latestReport": null },
+    "F05": { "name": "Vitrine e compra", "dependsOn": ["F03", "F04"], "status": "pending", "latestReport": null },
+    "F06": { "name": "Check-in e painel", "dependsOn": ["F05"], "status": "pending", "latestReport": null },
+    "F07": { "name": "Cancelamento de evento", "dependsOn": ["F05"], "status": "pending", "latestReport": null },
+    "F08": { "name": "API de parceiros", "dependsOn": ["F05"], "status": "pending", "latestReport": null }
+  }
+}

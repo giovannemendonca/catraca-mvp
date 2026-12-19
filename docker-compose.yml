@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
+    image: catraca-mvp:local
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DB_PATH: /app/data/catraca.sqlite
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-chave-parceiro-dev-catraca}
+    volumes:
+      - catraca-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  catraca-data:
