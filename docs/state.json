@@ -2,20 +2,20 @@
   "project": "catraca-mvp",
   "updatedAt": "2026-12-19",
   "waves": [
-    { "id": "W1", "features": ["F01"] },
+    { "id": "W1", "features": ["F01"], "prs": [] },
     { "id": "W2", "features": ["F02", "F03"], "parallel": true, "prs": [1, 2] },
     { "id": "W3", "features": ["F04"], "prs": [3] },
     { "id": "W4", "features": ["F05"], "prs": [4] },
     { "id": "W5", "features": ["F06", "F07", "F08"], "parallel": true, "prs": [5, 6, 7] }
   ],
   "features": {
-    "F01": { "name": "Base do projeto e harness", "dependsOn": [], "status": "implemented", "commit": "5276781", "latestReport": null, "note": "avaliação independente não executada; itens Docker bloqueados por DNS do WSL" },
+    "F01": { "name": "Base do projeto e harness", "dependsOn": [], "status": "approved-with-caveats", "commit": "5276781", "latestReport": "docs/evaluations/F01-5276781.md", "note": "C03 a C05 (Docker) NAO VERIFICADO: DNS do WSL" },
     "F02": { "name": "Contas, sessão e papéis", "dependsOn": ["F01"], "status": "approved", "commit": "fcb5dde", "latestReport": "docs/evaluations/F02-fcb5dde.md" },
     "F03": { "name": "Gateway simulado", "dependsOn": ["F01"], "status": "approved", "commit": "0600b14", "latestReport": "docs/evaluations/F03-0600b14.md" },
     "F04": { "name": "Eventos do organizador", "dependsOn": ["F02"], "status": "approved", "commit": "3f99a3e", "latestReport": "docs/evaluations/F04-3f99a3e.md" },
     "F05": { "name": "Vitrine e compra", "dependsOn": ["F03", "F04"], "status": "approved", "commit": "8979014", "latestReport": "docs/evaluations/F05-8979014.md" },
     "F06": { "name": "Check-in e painel", "dependsOn": ["F05"], "status": "approved", "commit": "8d34e48", "latestReport": "docs/evaluations/F06-8d34e48.md" },
     "F07": { "name": "Cancelamento de evento", "dependsOn": ["F05"], "status": "approved", "commit": "c8ba141", "latestReport": "docs/evaluations/F07-c8ba141.md", "note": "merge com main em 0ccb123 não reavaliado" },
-    "F08": { "name": "API de parceiros", "dependsOn": ["F05"], "status": "under-reevaluation", "commit": "d18d445", "latestReport": "docs/evaluations/F08-8d7e289.md", "note": "avaliação 8d7e289 encontrou JSON malformado com 400; corrigido em d18d445" }
+    "F08": { "name": "API de parceiros", "dependsOn": ["F05"], "status": "approved", "commit": "d18d445", "latestReport": "docs/evaluations/F08-d18d445.md", "note": "primeira avaliação 8d7e289 reprovou JSON malformado (400 HTML); corrigido e reavaliado" }
   }
 }
