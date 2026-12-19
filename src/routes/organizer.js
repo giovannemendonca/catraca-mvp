@@ -4,8 +4,21 @@ const express = require('express');
 const { requireRole } = require('../auth');
 const { esc, layout } = require('../views');
 const events = require('../events');
+const { cancelEvent } = require('../cancel');
 const { eventPanel } = require('../panel');
 const { checkIn } = require('../checkin');
+
+/**
+ * Formulario de cancelamento (irreversivel, R12).
+ * @param {number} id
+ * @returns {string}
+ */
+function cancelForm(id) {
+  return (
+    `<form method="post" action="/org/events/${id}/cancel" onsubmit="return confirm('Cancelar o evento? Esta ação é irreversível.')">` +
+    '<button type="submit">Cancelar evento</button></form>'
+  );
+}
 
 /**
  * Painel de gestao em HTML (R13).
@@ -143,6 +156,7 @@ function organizerRouter() {
     const body =
       `<p>Status: <strong>${esc(STATUS_LABEL[event.status])}</strong> · Início: ${esc(formatWhen(event.starts_at))}</p>` +
       actions +
+      (event.status === 'published' ? cancelForm(event.id) : '') +
       panelHtml(req.app.locals.db, event) +
       '<h2>Check-in</h2>' +
       `<form method="post" action="/org/events/${event.id}/checkin"><p><label>Código do ingresso <input name="code" required></label></p><button type="submit">Validar</button></form>` +
@@ -186,6 +200,17 @@ function organizerRouter() {
     const event = loadOwn(req, res);
     if (!event) return;
     const result = events.publishEvent(req.app.locals.db, event, new Date());
+    if (!result.ok) {
+      res.status(422).type('text').send(result.error);
+      return;
+    }
+    res.redirect(302, `/org/events/${event.id}`);
+  });
+
+  router.post('/events/:id/cancel', (req, res) => {
+    const event = loadOwn(req, res);
+    if (!event) return;
+    const result = cancelEvent(req.app.locals.db, event, new Date());
     if (!result.ok) {
       res.status(422).type('text').send(result.error);
       return;
