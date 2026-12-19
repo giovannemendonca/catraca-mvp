@@ -3,6 +3,7 @@
 const { loadConfig } = require('./config');
 const { openDatabase } = require('./db');
 const { createApp } = require('./app');
+const { createGateway, resumePending } = require('./gateway');
 
 /**
  * Sobe o servidor HTTP. Um unico processo atende web e API.
@@ -11,7 +12,10 @@ const { createApp } = require('./app');
 function start() {
   const config = loadConfig();
   const db = openDatabase(config.dbPath);
-  const app = createApp({ db, config });
+  const gateway = createGateway({ db });
+  const app = createApp({ db, config, gateway });
+  const resumed = resumePending(db, gateway);
+  if (resumed) console.log(`Reagendados ${resumed} pagamento(s) pendente(s).`);
   const server = app.listen(config.port, () => {
     console.log(`Catraca no ar em http://localhost:${config.port}`);
   });
