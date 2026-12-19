@@ -34,7 +34,7 @@ function parsePriceCents(raw) {
  * Valida e normaliza o corpo do formulario de evento.
  * @param {Record<string, unknown>} body
  * @param {Date} now
- * @returns {{ok: true, value: {name:string, location:string, startsAt:string, capacity:number, priceCents:number}} | {ok: false, error:string}}
+ * @returns {{ok: boolean, value?: any, error?: string}}
  */
 function parseEventInput(body, now) {
   const name = String(body.name || '').trim();
@@ -126,7 +126,7 @@ function getOwnEvent(db, ownerId, eventId) {
  * @param {any} event linha atual
  * @param {{name:string, location:string, startsAt:string, capacity:number, priceCents:number}} input
  * @param {Date} now
- * @returns {{ok: true} | {ok: false, error: string}}
+ * @returns {{ok: boolean, error?: string}}
  */
 function updateEvent(db, event, input, now) {
   if (event.status === 'cancelled') return { ok: false, error: 'Evento cancelado não pode ser editado.' };
@@ -148,7 +148,7 @@ function updateEvent(db, event, input, now) {
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {any} event
  * @param {Date} now
- * @returns {{ok: true} | {ok: false, error: string}}
+ * @returns {{ok: boolean, error?: string}}
  */
 function publishEvent(db, event, now) {
   if (event.status !== 'draft') return { ok: false, error: 'Só rascunhos podem ser publicados.' };

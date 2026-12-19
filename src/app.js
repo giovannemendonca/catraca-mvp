@@ -4,17 +4,19 @@ const express = require('express');
 const { loadUser } = require('./auth');
 const { authRouter } = require('./routes/auth');
 const { organizerRouter } = require('./routes/organizer');
-const { layout } = require('./views');
+const { storefrontRouter } = require('./routes/storefront');
+const { createGateway } = require('./gateway');
 
 /**
  * Cria a aplicacao Express. Recebe o banco e a configuracao por injecao, para testes.
- * @param {{db: import('node:sqlite').DatabaseSync, config: {partnerApiKey: string}}} deps
+ * @param {{db: import('node:sqlite').DatabaseSync, config: {partnerApiKey: string}, gateway?: {submit: (id: number, last4: string) => unknown}}} deps
  * @returns {import('express').Express}
  */
 function createApp(deps) {
   const app = express();
   app.locals.db = deps.db;
   app.locals.config = deps.config;
+  app.locals.gateway = deps.gateway || createGateway({ db: deps.db });
 
   app.use(express.urlencoded({ extended: false }));
   app.use(express.json());
@@ -24,12 +26,7 @@ function createApp(deps) {
     res.json({ status: 'ok' });
   });
 
-  app.get('/', (_req, res) => {
-    res.type('html').send(
-      layout({ title: 'Vitrine', user: res.locals.user, body: '<p>Vitrine em construção.</p>' })
-    );
-  });
-
+  app.use(storefrontRouter());
   app.use(authRouter());
 
   // Area do organizador: visitante vai ao login, participante recebe 403.
