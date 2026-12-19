@@ -1,4 +1,4 @@
-{
+﻿{
   "compilerOptions": {
     "target": "ES2023",
     "module": "commonjs",
@@ -6,9 +6,11 @@
     "checkJs": true,
     "noEmit": true,
     "strict": false,
+    "strictNullChecks": true,
     "noImplicitAny": false,
     "skipLibCheck": true,
     "types": ["node"]
   },
   "include": ["src/**/*.js", "tests/**/*.js", "eslint.config.js"]
 }
+
