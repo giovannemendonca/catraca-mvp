@@ -4,7 +4,7 @@ const express = require('express');
 const { loadUser } = require('./auth');
 const { authRouter } = require('./routes/auth');
 const { organizerRouter } = require('./routes/organizer');
-const { partnerRouter } = require('./routes/partner');
+const { partnerRouter, partnerJsonErrors } = require('./routes/partner');
 const { storefrontRouter } = require('./routes/storefront');
 const { createGateway } = require('./gateway');
 
@@ -35,6 +35,7 @@ function createApp(deps) {
 
   // API de parceiros (contrato fixo, X-Api-Key obrigatorio).
   app.use('/api/partner', partnerRouter());
+  app.use(partnerJsonErrors);
 
   app.use((_req, res) => {
     res.status(404).type('text').send('Nao encontrado');

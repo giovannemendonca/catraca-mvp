@@ -107,16 +107,24 @@ function partnerRouter() {
     });
   });
 
-  // JSON malformado no corpo vira 422 no contrato.
-  router.use((err, _req, res, next) => {
-    if (err && err.type === 'entity.parse.failed') {
-      res.status(422).json({ error: 'invalid_request' });
-      return;
-    }
-    next(err);
-  });
-
   return router;
 }
 
-module.exports = { partnerRouter };
+/**
+ * Converte JSON malformado em 422 invalid_request (contrato). Deve ser montado depois do router de parceiros,
+ * porque o erro de parse do express.json() acontece antes dele.
+ * @param {unknown} err
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ */
+function partnerJsonErrors(err, req, res, next) {
+  const e = /** @type {any} */ (err);
+  if (req.path.startsWith('/api/partner') && e && e.type === 'entity.parse.failed') {
+    res.status(422).json({ error: 'invalid_request' });
+    return;
+  }
+  next(err);
+}
+
+module.exports = { partnerRouter, partnerJsonErrors };

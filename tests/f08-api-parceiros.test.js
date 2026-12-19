@@ -114,6 +114,21 @@ test('A08.2 POST: 422 invalid_request, 404 event_not_available, 409 sold_out, 20
   }
 });
 
+test('JSON malformado no corpo do POST responde 422 invalid_request (A08.2)', async () => {
+  const app = await startApp();
+  try {
+    const res = await call(`${app.base}/events/1/purchases`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{"buyerEmail":',
+    });
+    assert.equal(res.status, 422);
+    assert.deepEqual(await res.json(), { error: 'invalid_request' });
+  } finally {
+    app.close();
+  }
+});
+
 test('GET /tickets/:id devolve dados do ingresso e 404 ticket_not_found (contrato)', async () => {
   const app = await startApp();
   try {
