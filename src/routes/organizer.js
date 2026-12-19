@@ -5,6 +5,8 @@ const { requireRole } = require('../auth');
 const { esc, layout } = require('../views');
 const events = require('../events');
 const { cancelEvent } = require('../cancel');
+const { eventPanel } = require('../panel');
+const { checkIn } = require('../checkin');
 
 /**
  * Formulario de cancelamento (irreversivel, R12).
@@ -15,6 +17,26 @@ function cancelForm(id) {
   return (
     `<form method="post" action="/org/events/${id}/cancel" onsubmit="return confirm('Cancelar o evento? Esta ação é irreversível.')">` +
     '<button type="submit">Cancelar evento</button></form>'
+  );
+}
+
+/**
+ * Painel de gestao em HTML (R13).
+ * @param {import('node:sqlite').DatabaseSync} db
+ * @param {any} event
+ * @returns {string}
+ */
+function panelHtml(db, event) {
+  const p = eventPanel(db, event);
+  const reais = `R$ ${(p.revenueCents / 100).toFixed(2).replace('.', ',')}`;
+  return (
+    '<h2>Painel</h2><ul>' +
+    `<li>Confirmados: ${p.confirmed}</li>` +
+    `<li>Pendentes: ${p.pending}</li>` +
+    `<li>Check-ins: ${p.checkins}</li>` +
+    `<li>Vagas disponíveis: ${p.available}</li>` +
+    `<li>Receita: ${reais}</li>` +
+    `<li>Estornados: ${p.refunded}</li></ul>`
   );
 }
 
@@ -135,6 +157,9 @@ function organizerRouter() {
       `<p>Status: <strong>${esc(STATUS_LABEL[event.status])}</strong> · Início: ${esc(formatWhen(event.starts_at))}</p>` +
       actions +
       (event.status === 'published' ? cancelForm(event.id) : '') +
+      panelHtml(req.app.locals.db, event) +
+      '<h2>Check-in</h2>' +
+      `<form method="post" action="/org/events/${event.id}/checkin"><p><label>Código do ingresso <input name="code" required></label></p><button type="submit">Validar</button></form>` +
       '<h2>Dados do evento</h2>' +
       eventForm({
         action: `/org/events/${event.id}`,
@@ -191,6 +216,16 @@ function organizerRouter() {
       return;
     }
     res.redirect(302, `/org/events/${event.id}`);
+  });
+
+  router.post('/events/:id/checkin', (req, res) => {
+    const event = loadOwn(req, res);
+    if (!event) return;
+    const result = checkIn(req.app.locals.db, event, req.body.code);
+    const body =
+      `<p><strong>${esc(result.message)}</strong></p>` +
+      `<p><a href="/org/events/${event.id}">Voltar à gestão</a></p>`;
+    res.status(result.ok ? 200 : 422).type('html').send(layout({ title: 'Check-in', user: res.locals.user, body }));
   });
 
   return router;
