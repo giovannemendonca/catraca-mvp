@@ -1,8 +1,9 @@
 'use strict';
 
 const express = require('express');
-const { loadUser, requireRole } = require('./auth');
+const { loadUser } = require('./auth');
 const { authRouter } = require('./routes/auth');
+const { organizerRouter } = require('./routes/organizer');
 const { layout } = require('./views');
 
 /**
@@ -32,11 +33,7 @@ function createApp(deps) {
   app.use(authRouter());
 
   // Area do organizador: visitante vai ao login, participante recebe 403.
-  app.get('/org', requireRole('organizer'), (_req, res) => {
-    res.type('html').send(
-      layout({ title: 'Meus eventos', user: res.locals.user, body: '<p>Nenhum evento ainda.</p>' })
-    );
-  });
+  app.use('/org', organizerRouter());
 
   app.use((_req, res) => {
     res.status(404).type('text').send('Nao encontrado');
