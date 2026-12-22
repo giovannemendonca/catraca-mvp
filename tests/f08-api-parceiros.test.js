@@ -63,6 +63,7 @@ test('GET /events lista so publicados e nao cancelados com availableSeats (R02, 
     const list = await (await call(`${app.base}/events`)).json();
     assert.equal(list.length, 1);
     assert.deepEqual(Object.keys(list[0]).sort(), ['availableSeats', 'id', 'name', 'priceCents', 'startsAt']);
+    assert.equal(typeof list[0].id, 'string');
     assert.equal(list[0].priceCents, 2550);
     assert.equal(list[0].availableSeats, 5);
   } finally {
@@ -103,7 +104,7 @@ test('A08.2 POST: 422 invalid_request, 404 event_not_available, 409 sold_out, 20
     const body = await accepted.json();
     assert.equal(body.status, 'pending');
     assert.equal(body.code.length, 8);
-    assert.ok(Number.isInteger(body.ticketId));
+    assert.equal(typeof body.ticketId, 'string');
 
     for (let i = 0; i < 4; i++) await post(1, ok);
     const soldOut = await post(1, ok);
@@ -138,9 +139,10 @@ test('GET /tickets/:id devolve dados do ingresso e 404 ticket_not_found (contrat
       body: JSON.stringify({ buyerEmail: 'c@exemplo.test', cardNumber: '4111111111110001' }),
     });
     const { ticketId, code } = await purchase.json();
+    assert.equal(typeof ticketId, 'string');
     const res = await call(`${app.base}/tickets/${ticketId}`);
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { ticketId, code, eventId: 1, status: 'pending', checkedIn: false });
+    assert.deepEqual(await res.json(), { ticketId, code, eventId: '1', status: 'pending', checkedIn: false });
     const missing = await call(`${app.base}/tickets/999999`);
     assert.equal(missing.status, 404);
     assert.deepEqual(await missing.json(), { error: 'ticket_not_found' });

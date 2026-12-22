@@ -55,7 +55,7 @@ function partnerRouter() {
     );
     res.json(
       rows.map((e) => ({
-        id: Number(e.id),
+        id: String(e.id),
         name: e.name,
         startsAt: e.starts_at,
         priceCents: Number(e.price_cents),
@@ -87,7 +87,7 @@ function partnerRouter() {
       else res.status(404).json({ error: 'event_not_available' });
       return;
     }
-    res.status(202).json({ ticketId: result.ticketId, code: result.code, status: 'pending' });
+    res.status(202).json({ ticketId: String(result.ticketId), code: result.code, status: 'pending' });
   });
 
   router.get('/tickets/:ticketId', (req, res) => {
@@ -99,9 +99,9 @@ function partnerRouter() {
       return;
     }
     res.json({
-      ticketId: Number(ticket.id),
+      ticketId: String(ticket.id),
       code: ticket.code,
-      eventId: Number(ticket.event_id),
+      eventId: String(ticket.event_id),
       status: ticket.status,
       checkedIn: Number(ticket.checked_in) === 1,
     });
