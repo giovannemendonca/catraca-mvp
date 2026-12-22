@@ -1,6 +1,6 @@
 {
   "project": "catraca-mvp",
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-22",
   "waves": [
     { "id": "W1", "features": ["F01"], "prs": [] },
     { "id": "W2", "features": ["F02", "F03"], "parallel": true, "prs": [1, 2] },
@@ -16,6 +16,6 @@
     "F05": { "name": "Vitrine e compra", "dependsOn": ["F03", "F04"], "status": "approved", "commit": "8979014", "latestReport": "docs/evaluations/F05-8979014.md" },
     "F06": { "name": "Check-in e painel", "dependsOn": ["F05"], "status": "approved", "commit": "8d34e48", "latestReport": "docs/evaluations/F06-8d34e48.md" },
     "F07": { "name": "Cancelamento de evento", "dependsOn": ["F05"], "status": "approved", "commit": "c8ba141", "latestReport": "docs/evaluations/F07-c8ba141.md", "note": "merge com main em 0ccb123 não reavaliado" },
-    "F08": { "name": "API de parceiros", "dependsOn": ["F05"], "status": "approved", "commit": "d18d445", "latestReport": "docs/evaluations/F08-d18d445.md", "note": "primeira avaliação 8d7e289 reprovou JSON malformado (400 HTML); corrigido e reavaliado" }
+    "F08": { "name": "API de parceiros", "dependsOn": ["F05"], "status": "approved", "commit": "698739c", "latestReport": "docs/evaluations/F08-698739c.md", "note": "reavaliado após devolver ids como string" }
   }
 }
